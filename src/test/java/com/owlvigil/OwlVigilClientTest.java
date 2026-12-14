@@ -84,7 +84,6 @@ final class OwlVigilClientTest {
         assertThatThrownBy(() -> OwlVigilClient.builder().apiKeyProvider(null)).isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> OwlVigilClient.builder().gatewayBaseUrl(null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> OwlVigilClient.builder().managementBaseUrl(" ")).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> OwlVigilClient.builder().oauthBaseUrl("")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> OwlVigilClient.builder().timeout(null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> OwlVigilClient.builder().timeout(Duration.ofSeconds(-1))).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> OwlVigilClient.builder().userAgent(" ")).isInstanceOf(IllegalArgumentException.class);
@@ -96,7 +95,7 @@ final class OwlVigilClientTest {
             try (OwlVigilClient client = OwlVigilClient.builder()
                     .gatewayKeyProvider(() -> "provider-key").apiKeyProvider(() -> "api-key")
                     .gatewayBaseUrl(server.url("/").toString()).managementBaseUrl(server.url("/").toString())
-                    .oauthBaseUrl(server.url("/").toString()).timeout(Duration.ofSeconds(2)).maxRetries(0)
+                    .timeout(Duration.ofSeconds(2)).maxRetries(0)
                     .userAgent("custom-agent").objectMapper(new ObjectMapper()).httpClient(http).build()) {
                 client.gateway().listModels();
             }

@@ -1173,6 +1173,7 @@ public final class ManagementModels {
         @JsonProperty("created_at") public String createdAt;
         @JsonProperty("format") public String format;
         @JsonProperty("gateway_key_id") public Long gatewayKeyId;
+        @JsonProperty("gateway_overhead_ms") public Long gatewayOverheadMs;
         @JsonProperty("id") public Long id;
         @JsonProperty("input_tokens") public Long inputTokens;
         @JsonProperty("key_name") public String keyName;
@@ -1189,9 +1190,12 @@ public final class ManagementModels {
         @JsonProperty("stream") public Boolean stream;
         @JsonProperty("team_id") public Long teamId;
         @JsonProperty("team_name") public String teamName;
+        @JsonProperty("tokens_per_second") public Double tokensPerSecond;
         @JsonProperty("total_cost") public Double totalCost;
         @JsonProperty("total_tokens") public Long totalTokens;
         @JsonProperty("trace_id") public String traceId;
+        @JsonProperty("ttft_ms") public Long ttftMs;
+        @JsonProperty("upstream_latency_ms") public Long upstreamLatencyMs;
         @JsonProperty("user_id") public Long userId;
         @JsonProperty("workspace_id") public Long workspaceId;
     }

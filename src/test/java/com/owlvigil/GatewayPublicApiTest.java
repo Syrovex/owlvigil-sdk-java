@@ -20,6 +20,11 @@ final class GatewayPublicApiTest {
         try (MockWebServer server = new MockWebServer()) {
             server.enqueue(json("{\"object\":\"list\",\"data\":[{\"id\":\"m\",\"object\":\"model\",\"created\":1,\"owned_by\":\"o\"}]}"));
             server.enqueue(json("{\"object\":\"list\",\"data\":[]}"));
+            server.enqueue(json("{\"object\":\"list\",\"data\":[]}"));
+            server.enqueue(json("{\"id\":\"openai/gpt-6-luna\"}"));
+            server.enqueue(json("{\"id\":\"openai/gpt-6-luna\"}"));
+            server.enqueue(json("{\"object\":\"list\",\"data\":[{\"id\":\"openai/gpt-6-luna\"}]}"));
+            server.enqueue(json("{\"object\":\"list\",\"data\":[]}"));
             server.enqueue(json(chat()));
             server.enqueue(json(chat()));
             server.enqueue(json("{\"id\":\"raw\"}"));
@@ -30,10 +35,18 @@ final class GatewayPublicApiTest {
             server.enqueue(json("{\"id\":\"response-2\"}"));
             server.enqueue(sse());
             server.enqueue(sse());
+            server.enqueue(json("{\"id\":\"resp_1\",\"status\":\"completed\"}"));
+            server.enqueue(json("{\"id\":\"resp_1\",\"status\":\"completed\"}"));
+            server.enqueue(json("{\"id\":\"resp_1\",\"status\":\"cancelled\"}"));
+            server.enqueue(json("{\"id\":\"resp_1\",\"status\":\"cancelled\"}"));
+            server.enqueue(json("{\"deleted\":true}"));
+            server.enqueue(json("{\"deleted\":true}"));
             server.enqueue(json("{\"data\":[1]}"));
             server.enqueue(json("{\"data\":[2]}"));
             server.enqueue(json("{\"content\":[]}"));
             server.enqueue(json("{\"content\":[]}"));
+            server.enqueue(sse());
+            server.enqueue(sse());
 
             try (OwlVigilClient client = client(server)) {
                 var modelList = client.gateway().listModels().value();
@@ -44,6 +57,11 @@ final class GatewayPublicApiTest {
                 assertThat(modelList.data().get(0).created()).isEqualTo(1);
                 assertThat(modelList.data().get(0).ownedBy()).isEqualTo("o");
                 assertThat(client.gateway().listModels(RequestOptions.defaults()).value().data()).isEmpty();
+                assertThat(client.gateway().listModels("pricing", RequestOptions.defaults()).value().data()).isEmpty();
+                assertThat(client.gateway().getModel("openai/gpt-6-luna").value().path("id").asText()).isEqualTo("openai/gpt-6-luna");
+                assertThat(client.gateway().getModel("openai/gpt-6-luna", "pricing", RequestOptions.defaults()).value().path("id").asText()).isEqualTo("openai/gpt-6-luna");
+                assertThat(client.gateway().listAnthropicModels().value().path("data")).hasSize(1);
+                assertThat(client.gateway().listAnthropicModels(RequestOptions.defaults()).value().path("data")).isEmpty();
 
                 ChatCompletionRequest typed = request();
                 assertChat(client.gateway().createChatCompletion(typed).value());
@@ -65,17 +83,32 @@ final class GatewayPublicApiTest {
                 assertThat(client.gateway().createResponse("m", input, RequestOptions.defaults()).value().path("id").asText()).isEqualTo("response-2");
                 try (var stream = client.gateway().createResponseStream("m", input)) { assertThat(stream).hasSize(1); }
                 try (var stream = client.gateway().createResponseStream("m", input, RequestOptions.defaults())) { assertThat(stream).hasSize(1); }
+                assertThat(client.gateway().getResponse("resp_1").value().path("status").asText()).isEqualTo("completed");
+                assertThat(client.gateway().getResponse("resp_1", RequestOptions.defaults()).value().path("status").asText()).isEqualTo("completed");
+                assertThat(client.gateway().cancelResponse("resp_1").value().path("status").asText()).isEqualTo("cancelled");
+                assertThat(client.gateway().cancelResponse("resp_1", RequestOptions.defaults()).value().path("status").asText()).isEqualTo("cancelled");
+                assertThat(client.gateway().deleteResponse("resp_1").value().path("deleted").asBoolean()).isTrue();
+                assertThat(client.gateway().deleteResponse("resp_1", RequestOptions.defaults()).value().path("deleted").asBoolean()).isTrue();
                 assertThat(client.gateway().createEmbeddings("m", input).value().path("data")).hasSize(1);
                 assertThat(client.gateway().createEmbeddings("m", input, RequestOptions.defaults()).value().path("data")).hasSize(1);
                 var anthropic = mapper.createObjectNode().put("model", "m");
                 assertThat(client.gateway().createAnthropicMessage(anthropic).value().has("content")).isTrue();
                 assertThat(client.gateway().createAnthropicMessage(anthropic, RequestOptions.defaults()).value().has("content")).isTrue();
+                try (var stream = client.gateway().createAnthropicMessageStream(anthropic)) { assertThat(stream).hasSize(1); }
+                try (var stream = client.gateway().createAnthropicMessageStream(anthropic, RequestOptions.defaults())) { assertThat(stream).hasSize(1); }
             }
 
-            List<String> paths = List.of("/v1/models", "/v1/models", "/v1/chat/completions", "/v1/chat/completions",
-                    "/v1/chat/completions", "/v1/chat/completions", "/v1/chat/completions", "/v1/chat/completions",
-                    "/v1/responses", "/v1/responses", "/v1/responses", "/v1/responses", "/v1/embeddings",
-                    "/v1/embeddings", "/anthropic/v1/messages", "/anthropic/v1/messages");
+            List<String> paths = List.of("/v1/models", "/v1/models", "/v1/models?include=pricing",
+                    "/v1/models/openai%2Fgpt-6-luna", "/v1/models/openai%2Fgpt-6-luna?include=pricing",
+                    "/anthropic/v1/models", "/anthropic/v1/models",
+                    "/v1/chat/completions", "/v1/chat/completions", "/v1/chat/completions",
+                    "/v1/chat/completions", "/v1/chat/completions", "/v1/chat/completions",
+                    "/v1/responses", "/v1/responses", "/v1/responses", "/v1/responses",
+                    "/v1/responses/resp_1", "/v1/responses/resp_1",
+                    "/v1/responses/resp_1/cancel", "/v1/responses/resp_1/cancel",
+                    "/v1/responses/resp_1", "/v1/responses/resp_1",
+                    "/v1/embeddings", "/v1/embeddings",
+                    "/v1/messages", "/v1/messages", "/v1/messages", "/v1/messages");
             for (String path : paths) assertThat(server.takeRequest().getPath()).startsWith(path);
         }
     }
@@ -105,6 +138,11 @@ final class GatewayPublicApiTest {
             assertThatThrownBy(() -> client.gateway().createResponseStream("m", null)).isInstanceOf(NullPointerException.class);
             assertThatThrownBy(() -> client.gateway().createEmbeddings("m", null)).isInstanceOf(NullPointerException.class);
             assertThatThrownBy(() -> client.gateway().createAnthropicMessage(null)).isInstanceOf(NullPointerException.class);
+            assertThatThrownBy(() -> client.gateway().createAnthropicMessageStream(mapper.createArrayNode())).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> client.gateway().getModel(" ")).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> client.gateway().getResponse(" ")).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> client.gateway().cancelResponse(null)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> client.gateway().deleteResponse("")).isInstanceOf(IllegalArgumentException.class);
         } catch (java.io.IOException error) {
             throw new AssertionError(error);
         }

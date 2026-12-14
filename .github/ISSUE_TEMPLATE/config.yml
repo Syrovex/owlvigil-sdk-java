@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/Syrovex/owlvigil_sdk_java/security/advisories/new
+    url: https://github.com/Syrovex/owlvigil-sdk-java/security/advisories/new
     about: Report vulnerabilities privately
   - name: Usage question
-    url: https://github.com/Syrovex/owlvigil_sdk_java/discussions
+    url: https://github.com/Syrovex/owlvigil-sdk-java/discussions
     about: Ask the community for help

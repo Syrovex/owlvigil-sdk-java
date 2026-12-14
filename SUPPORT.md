@@ -1,7 +1,7 @@
 # Support
 
-- Use [GitHub Discussions](https://github.com/Syrovex/owlvigil_sdk_java/discussions) for usage questions.
-- Use [GitHub Issues](https://github.com/Syrovex/owlvigil_sdk_java/issues) for reproducible SDK bugs and feature requests.
+- Use [GitHub Discussions](https://github.com/Syrovex/owlvigil-sdk-java/discussions) for usage questions.
+- Use [GitHub Issues](https://github.com/Syrovex/owlvigil-sdk-java/issues) for reproducible SDK bugs and feature requests.
 - Use the private process in [SECURITY.md](SECURITY.md) for vulnerabilities.
 
 Include the SDK version, runtime version, minimal reproduction, status code,

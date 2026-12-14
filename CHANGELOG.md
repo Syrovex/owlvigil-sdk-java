@@ -28,5 +28,5 @@ minor releases may include announced breaking changes.
   functionality.
 - Open-source governance, CI, packaging, and release configuration.
 
-[Unreleased]: https://github.com/Syrovex/owlvigil_sdk_java/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/Syrovex/owlvigil_sdk_java/releases/tag/v0.2.0
+[Unreleased]: https://github.com/Syrovex/owlvigil-sdk-java/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Syrovex/owlvigil-sdk-java/releases/tag/v0.2.0

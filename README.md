@@ -1,8 +1,8 @@
 # OwlVigil Java SDK
 
-[![CI](https://github.com/Syrovex/owlvigil_sdk_java/actions/workflows/ci.yml/badge.svg)](https://github.com/Syrovex/owlvigil_sdk_java/actions/workflows/ci.yml)
+[![CI](https://github.com/Syrovex/owlvigil-sdk-java/actions/workflows/ci.yml/badge.svg)](https://github.com/Syrovex/owlvigil-sdk-java/actions/workflows/ci.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/com.owlvigil/owlvigil-java)](https://central.sonatype.com/artifact/com.owlvigil/owlvigil-java)
-[![License: MIT](https://img.shields.io/github/license/Syrovex/owlvigil_sdk_java)](LICENSE)
+[![License: MIT](https://img.shields.io/github/license/Syrovex/owlvigil-sdk-java)](LICENSE)
 
 Java 11+ SDK for OwlVigil Gateway model calls, Management API workflows,
 OAuth2, and Webhook signature verification.

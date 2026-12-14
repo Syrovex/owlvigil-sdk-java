@@ -6,7 +6,6 @@ import com.owlvigil.gateway.GatewayClient;
 import com.owlvigil.internal.ClientOptions;
 import com.owlvigil.internal.HttpTransport;
 import com.owlvigil.management.ManagementClient;
-import com.owlvigil.oauth2.OAuth2Client;
 import java.time.Duration;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -16,13 +15,11 @@ public final class OwlVigilClient implements AutoCloseable {
     public static final String VERSION = "0.3.0-SNAPSHOT";
     public static final String DEFAULT_GATEWAY_BASE_URL = "https://gateway.owlvigil.com";
     public static final String DEFAULT_MANAGEMENT_BASE_URL = "https://api.owlvigil.com/v1";
-    public static final String DEFAULT_OAUTH_BASE_URL = "https://open.owlvigil.com";
 
     private final OkHttpClient httpClient;
     private final boolean ownsHttpClient;
     private final GatewayClient gateway;
     private final ManagementClient management;
-    private final OAuth2Client oauth2;
 
     private OwlVigilClient(Builder builder) {
         ObjectMapper mapper = builder.mapper == null
@@ -59,13 +56,11 @@ public final class OwlVigilClient implements AutoCloseable {
                 true));
         this.gateway = new GatewayClient(gatewayTransport, mapper);
         this.management = new ManagementClient(managementTransport);
-        this.oauth2 = new OAuth2Client(builder.oauthBaseUrl, httpClient, mapper, builder.timeout);
     }
 
     public static Builder builder() { return new Builder(); }
     public GatewayClient gateway() { return gateway; }
     public ManagementClient management() { return management; }
-    public OAuth2Client oauth2() { return oauth2; }
 
     @Override
     public void close() {
@@ -96,7 +91,6 @@ public final class OwlVigilClient implements AutoCloseable {
         private Supplier<String> apiKeyProvider = () -> System.getenv("OWLVIGIL_API_KEY");
         private String gatewayBaseUrl = DEFAULT_GATEWAY_BASE_URL;
         private String managementBaseUrl = DEFAULT_MANAGEMENT_BASE_URL;
-        private String oauthBaseUrl = DEFAULT_OAUTH_BASE_URL;
         private Duration timeout = Duration.ofSeconds(60);
         private int maxRetries = 2;
         private String userAgent = "owlvigil-java/" + VERSION;
@@ -109,7 +103,6 @@ public final class OwlVigilClient implements AutoCloseable {
         public Builder apiKeyProvider(Supplier<String> value) { this.apiKeyProvider = Objects.requireNonNull(value); return this; }
         public Builder gatewayBaseUrl(String value) { this.gatewayBaseUrl = requireNonBlank(value, "gatewayBaseUrl"); return this; }
         public Builder managementBaseUrl(String value) { this.managementBaseUrl = requireNonBlank(value, "managementBaseUrl"); return this; }
-        public Builder oauthBaseUrl(String value) { this.oauthBaseUrl = requireNonBlank(value, "oauthBaseUrl"); return this; }
         public Builder timeout(Duration value) {
             if (value == null || value.isZero() || value.isNegative()) throw new IllegalArgumentException("timeout must be positive");
             this.timeout = value;

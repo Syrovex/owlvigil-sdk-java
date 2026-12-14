@@ -88,7 +88,7 @@ publishing {
             pom {
                 name.set("OwlVigil Java SDK")
                 description.set("Java SDK for OwlVigil Gateway and Management APIs")
-                url.set("https://github.com/Syrovex/owlvigil_sdk_java")
+                url.set("https://github.com/Syrovex/owlvigil-sdk-java")
                 licenses {
                     license {
                         name.set("MIT License")
@@ -102,9 +102,9 @@ publishing {
                     }
                 }
                 scm {
-                    url.set("https://github.com/Syrovex/owlvigil_sdk_java")
-                    connection.set("scm:git:https://github.com/Syrovex/owlvigil_sdk_java.git")
-                    developerConnection.set("scm:git:ssh://git@github.com/Syrovex/owlvigil_sdk_java.git")
+                    url.set("https://github.com/Syrovex/owlvigil-sdk-java")
+                    connection.set("scm:git:https://github.com/Syrovex/owlvigil-sdk-java.git")
+                    developerConnection.set("scm:git:ssh://git@github.com/Syrovex/owlvigil-sdk-java.git")
                 }
             }
         }

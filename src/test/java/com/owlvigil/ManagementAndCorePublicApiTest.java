@@ -24,7 +24,7 @@ final class ManagementAndCorePublicApiTest {
             server.enqueue(json(workspaces)); server.enqueue(json(workspaces)); server.enqueue(json(workspaces));
             String usage = "{\"data\":{\"workspace_id\":2,\"requests\":3,\"tokens\":4,\"cost\":\"1.25\",\"current_period\":\"month\"}}";
             server.enqueue(json(usage)); server.enqueue(json(usage));
-            String log = "{\"data\":{\"request_id\":\"req\",\"model\":\"m\",\"status\":\"ok\",\"status_code\":200,\"total_tokens\":5,\"total_cost\":\"0.5\"}}";
+            String log = "{\"data\":{\"request_id\":\"req\",\"model\":\"m\",\"status\":\"ok\",\"status_code\":200,\"latency_ms\":120,\"ttft_ms\":45,\"gateway_overhead_ms\":12,\"upstream_latency_ms\":108,\"tokens_per_second\":42.5,\"total_tokens\":5,\"total_cost\":\"0.5\"}}";
             server.enqueue(json(log)); server.enqueue(json(log));
             try (OwlVigilClient client = OwlVigilClient.builder().apiKey("test").managementBaseUrl(server.url("/").toString()).build()) {
                 var first = client.management().listWorkspaces().value();
@@ -43,6 +43,9 @@ final class ManagementAndCorePublicApiTest {
                 var requestLog = client.management().getRequestLog(2, "req/a").value();
                 assertThat(requestLog.requestId()).isEqualTo("req"); assertThat(requestLog.model()).isEqualTo("m");
                 assertThat(requestLog.status()).isEqualTo("ok"); assertThat(requestLog.statusCode()).isEqualTo(200);
+                assertThat(requestLog.latencyMs()).isEqualTo(120L); assertThat(requestLog.ttftMs()).isEqualTo(45L);
+                assertThat(requestLog.gatewayOverheadMs()).isEqualTo(12L); assertThat(requestLog.upstreamLatencyMs()).isEqualTo(108L);
+                assertThat(requestLog.tokensPerSecond()).isEqualTo(42.5);
                 assertThat(requestLog.totalTokens()).isEqualTo(5); assertThat(requestLog.totalCost()).isEqualByComparingTo("0.5");
                 client.management().getRequestLog(2, "req", RequestOptions.defaults());
             }
