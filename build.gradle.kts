@@ -33,7 +33,7 @@ tasks.withType<Javadoc>().configureEach {
 }
 
 dependencies {
-    api("com.fasterxml.jackson.core:jackson-databind:2.18.2")
+    api("com.fasterxml.jackson.core:jackson-databind:2.23.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
