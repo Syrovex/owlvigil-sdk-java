@@ -36,7 +36,7 @@ dependencies {
     api("com.fasterxml.jackson.core:jackson-databind:2.18.2")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
-    testImplementation(platform("org.junit:junit-bom:5.11.4"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("org.assertj:assertj-core:3.27.3")
